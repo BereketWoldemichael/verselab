@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { analyzeVerse } from './api'
+import { useEffect, useState } from 'react'
+import { analyzeVerse, preloadDictionary } from './api'
 import { familyColor } from './colors'
 import Verse from './components/Verse'
 import FlowChart from './components/FlowChart'
@@ -26,6 +26,9 @@ export default function App() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [active, setActive] = useState(null)
+
+  // start downloading the dictionary right away so the first Analyze is instant
+  useEffect(() => { preloadDictionary().catch(() => {}) }, [])
 
   async function run() {
     setLoading(true)

@@ -2,6 +2,8 @@
 
 **Paste a rap verse and see every rhyme, multisyllabic rhyme, and how your flow sits on the beat.**
 
+**[Try it live →](https://bereketwoldemichael.github.io/verselab/)**
+
 ![VerseLab screenshot](docs/screenshot.png)
 
 Most rhyme tools match spelling. Rappers rhyme on *sound*, and usually on vowels ("money / hungry",
@@ -26,6 +28,19 @@ Dictionary (126k words) and analyzes the verse at the sound level.
 | Phonetics | CMU Pronouncing Dictionary (`cmudict`) |
 | Frontend | React + Vite |
 | Tests / CI | pytest, GitHub Actions (backend tests + frontend build on every push) |
+
+## Two ways it runs
+
+- **Live demo (in the browser):** the GitHub Pages build runs a JavaScript port of the
+  analysis engine (`frontend/src/engine/`) with the CMU dictionary shipped as a static file
+  (~860 KB gzipped). No server needed.
+- **API (Python):** the original FastAPI service in `backend/`, used in local dev and
+  available for any other client.
+
+`frontend/tests/parity.test.mjs` runs both engines on 400+ verses (hand-written edge cases
+plus random ones mixing dictionary words, slang, unknown words and headers) and fails if the
+results differ in any field. Matching Python exactly meant reproducing its float rounding
+(ties to even) and Python 3.12's compensated `sum()` in JavaScript. The test runs in CI.
 
 ## Run locally
 
@@ -55,10 +70,12 @@ multisyllabic matches, rhyme families, flow per bar, and summary stats.
 
 ## Deploy
 
-- **API** → Render / Railway: start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`,
-  set `CORS_ORIGINS` to your frontend URL.
-- **Frontend** → Vercel / Netlify: root `frontend`, build `npm run build`, output `dist`,
-  set `VITE_API_URL` to the API URL.
+- **Static (current live demo):** `cd frontend && npm run build`, then copy `dist/` into any
+  static host. The live demo is served from the `verselab/` folder of
+  [bereketwoldemichael.github.io](https://github.com/BereketWoldemichael/bereketwoldemichael.github.io).
+- **With the Python API:** deploy `backend/` to Render / Railway (start command
+  `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, set `CORS_ORIGINS`), then build the
+  frontend with `VITE_API_URL` set to the API URL.
 
 ## Roadmap
 
